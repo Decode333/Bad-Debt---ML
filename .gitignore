@@ -1,6 +1,6 @@
-Data
-notebooks
+/Data
+/notebooks
 src/resources
-Bad Debt Prediction ML Workflow Pipeline.png
-Architecture.pptx
+*.png
+*.pptx
 *.ipynb
