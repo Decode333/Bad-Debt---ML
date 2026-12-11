@@ -5,3 +5,8 @@ scikit-learn
 scipy
 matplotlib
 seaborn
+xgboost
+lightgbm
+shap
+mlflow
+joblib

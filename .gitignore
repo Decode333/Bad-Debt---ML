@@ -3,4 +3,5 @@
 src/resources
 *.png
 *.pptx
-*.ipynb
+__*
+!src/resources/artifacts/*.png
