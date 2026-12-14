@@ -11,3 +11,5 @@ catboost
 shap
 mlflow
 joblib
+fastapi
+uvicorn[standard]
