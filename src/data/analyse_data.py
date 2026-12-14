@@ -1,99 +1,196 @@
-import os
+
 import logging
-import pandas as pd
+from pathlib import Path
+
 import matplotlib
-# 1. Use a non-interactive backend so no GUI window pops up or blocks execution
-matplotlib.use('Agg') 
+matplotlib.use("Agg")
+
 import matplotlib.pyplot as plt
+import pandas as pd
 import seaborn as sns
 
-
+from src.utils.paths import ProjectPaths
 
 LOGGER = logging.getLogger(__name__)
 
-def duplicate_check(data,col):
-    duplicate_data = data[
-        data.duplicated(
-            subset=[col],
-            keep=False
+
+class DataAnalyzer:
+    """Perform reusable exploratory data analysis operations."""
+
+    @staticmethod
+    def duplicate_check(
+        data: pd.DataFrame,
+        column: str,
+    ) -> dict[str, int]:
+        """Analyze duplicate records for a specified column."""
+
+        if column not in data.columns:
+            raise KeyError(
+                f"Column '{column}' does not exist."
+            )
+
+        duplicate_data = data.loc[
+            data.duplicated(
+                subset=[column],
+                keep=False,
+            )
+        ].sort_values(column)
+
+        summary = {
+            "unique_duplicate_values": int(
+                duplicate_data[column].nunique()
+            ),
+            "duplicate_records": int(
+                len(duplicate_data)
+            ),
+        }
+
+        LOGGER.info(
+            "Unique duplicate %s values: %d",
+            column,
+            summary["unique_duplicate_values"],
         )
-    ].sort_values(col)
 
-    duplicate_data_count = (
-        duplicate_data[col].nunique()
-    )
+        LOGGER.info(
+            "Total duplicate records: %d",
+            summary["duplicate_records"],
+        )
 
-    duplicate_record_count = len(duplicate_data)
+        return summary
 
-    LOGGER.info(f"Unique Duplicate {col}: {duplicate_data_count}")
-    LOGGER.info(f"Total Records of Duplicate {col}: {duplicate_record_count}")
+    @staticmethod
+    def check_missing_values(
+        data: pd.DataFrame,
+    ) -> pd.DataFrame:
+        """Return missing-value counts and percentages."""
 
-def check_missing_values(data):
-    # Total missing values in each column
-    missing_values = data.isnull().sum()
+        if data.empty:
+            raise ValueError(
+                "Cannot analyze missing values in an empty dataset."
+            )
 
-    # Missing value percentage
-    missing_percentage = (
-        data.isnull().sum() / len(data)
-    ) * 100
+        missing_count = data.isna().sum()
 
-    # Create missing value summary
-    missing_summary = pd.DataFrame({
-        'Missing_Count': missing_values,
-        'Missing_Percentage': missing_percentage
-    })
+        missing_percentage = (
+            missing_count / len(data)
+        ) * 100
 
-    # Sort by missing count (descending)
-    missing_summary = missing_summary.sort_values(
-        by='Missing_Count',
-        ascending=False
-    )
+        summary = pd.DataFrame(
+            {
+                "Missing_Count": missing_count,
+                "Missing_Percentage": missing_percentage,
+            }
+        )
 
-    # Display columns containing missing values
-    missing_summary = missing_summary[
-        missing_summary['Missing_Count'] > 0
-    ]
+        summary = summary.loc[
+            summary["Missing_Count"] > 0
+        ].sort_values(
+            by="Missing_Count",
+            ascending=False,
+        )
 
-    return missing_summary
+        LOGGER.info(
+            "Columns containing missing values: %d",
+            len(summary),
+        )
 
+        return summary
 
-# 2. Plotting Function
-def make_barplot(data, x,y,title,title_suffix=""):
-    
-    if data.empty:
-        return None
+    @staticmethod
+    def make_barplot(
+        data: pd.DataFrame,
+        x: str,
+        y: str,
+        title: str,
+        title_suffix: str = "",
+        figsize: tuple[int, int] = (14, 6),
+    ) -> plt.Figure | None:
+        """Create a bar plot from a summary DataFrame."""
 
-    fig, ax = plt.subplots(figsize=(14, 6))
+        if data.empty:
+            LOGGER.info(
+                "No data available for plot '%s'.",
+                title,
+            )
+            return None
 
-    sns.barplot(
-        data=data,
-        x=x,
-        y=y,
-        ax=ax
-    )
+        if x not in data.columns or y not in data.columns:
+            raise KeyError(
+                f"Plot columns '{x}' and '{y}' must exist."
+            )
 
-    title = title
-    if title_suffix:
-        title = f"{title} ({title_suffix})"
+        figure, axis = plt.subplots(
+            figsize=figsize,
+        )
 
-    ax.tick_params(axis='x', rotation=90)
-    ax.set_xlabel(x)
-    ax.set_ylabel(y)
-    ax.set_title(title)
+        sns.barplot(
+            data=data,
+            x=x,
+            y=y,
+            ax=axis,
+        )
 
-    fig.tight_layout()
-    return fig
+        plot_title = (
+            f"{title} ({title_suffix})"
+            if title_suffix
+            else title
+        )
 
+        axis.set_title(plot_title)
+        axis.set_xlabel(x)
+        axis.set_ylabel(y)
+        axis.tick_params(
+            axis="x",
+            rotation=90,
+        )
 
-def save_and_close_fig(fig, filename, output_dir="src/resources/plots", dpi=150):
+        figure.tight_layout()
 
-    if fig is None:
-        LOGGER.info(f"[{filename}] No missing values to plot. Skipping save.")
-        return
+        return figure
 
-    os.makedirs(output_dir, exist_ok=True)
-    filepath = os.path.join(output_dir, f"{filename}.png")
+    @staticmethod
+    def save_and_close_fig(
+        figure: plt.Figure | None,
+        filename: str,
+        output_dir: str | Path | None = None,
+        dpi: int = 150,
+    ) -> Path | None:
+        """Save a plot and release its resources."""
 
-    fig.savefig(filepath, bbox_inches='tight', dpi=dpi)
-    plt.close(fig)
-    LOGGER.info(f"Saved plot: {filepath}")
+        if figure is None:
+            LOGGER.info(
+                "No figure supplied for '%s'.",
+                filename,
+            )
+            return None
+
+        destination = (
+            Path(output_dir)
+            if output_dir
+            else ProjectPaths.PLOTS_DIR
+        )
+
+        destination = ProjectPaths.resolve(destination)
+        destination.mkdir(
+            parents=True,
+            exist_ok=True,
+        )
+
+        filepath = destination / f"{filename}.png"
+
+        try:
+            figure.savefig(
+                filepath,
+                bbox_inches="tight",
+                dpi=dpi,
+            )
+
+            LOGGER.info(
+                "Saved plot: %s",
+                filepath,
+            )
+
+            return filepath
+
+        finally:
+            plt.close(figure)

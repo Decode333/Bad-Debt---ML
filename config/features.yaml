@@ -1,0 +1,169 @@
+
+categorical_columns:
+  - BUREAU_ENQUIRIES_12_MONTHS
+  - LICENCE_AVAILABLE
+  - RESIDENTIAL
+  - BUREAU_DEFAULT
+  - CD_OCCUPATION
+  - CD_STS_RESIDENTIAL
+  - NO_STATUS_VCR183
+  - CD_STS_VCR184
+  - SCORECARD
+  - SCORE_INDICATOR_CR22
+  - SCORE_BAND_CR22
+  - SCORECARD_CR21
+  - DOC_TYPE
+  - VISA_TYPE
+  - EMPLOYED_STATUS
+  - EMPLOYED_TYPE
+  - CD_STS_RESIDENTIAL_Additional_Info
+
+missing_category_label: "__MISSING__"
+
+feature_groups:
+
+  risk:
+    - RISK_SCORE
+    - DEFAULT_AMT
+    - DEFAULTS_12M
+    - DEROGATORIES
+    - DEFAULT_CNT_CR22
+    - DEFAULT_OPEN_CNT_CR22
+    - DEFAULT_CNT_3M_CR22
+    - DEFAULT_CNT_6M_CR22
+    - DEFAULT_CNT_12M_CR22
+    - DEFAULT_UNPAID_AMT_CR22
+    - DEFAULT_CNT_CR21
+    - DEFAULT_OPEN_CNT_CR21
+    - DEFAULT_UNPAID_AMT_CR21
+    - DEFAULT_CNT_3M_CR21
+    - DEFAULT_CNT_6M_CR21
+    - DEFAULT_CNT_12M_CR21
+    - RISK_RELATIVE_CR21
+    - RISK_RELATIVE_ODDS_CR21
+
+  score_account:
+    - SCORE_CR22
+    - NO_SCORE
+    - NO_SCORE_CR21
+    - SCORECARD
+    - SCORE_INDICATOR_CR22
+    - SCORE_BAND_CR22
+    - SCORECARD_CR21
+    - NO_MONTHS_OLDEST_ACCOUNT
+    - OPEN_ACCT_CR22
+    - CLOSED_ACCT_CR22
+    - MORTGAGE_CR22
+    - CREDIT_CARD_CR22
+    - TELCO_CR22
+    - UTILITIES_CR22
+    - OVERDRAFT_CR22
+    - PERSONAL_LOAN_CR22
+    - AUTO_LOAN_CR22
+    - OPEN_ACCT_CR21
+    - CLOSED_ACCT_CR21
+    - MORTGAGE_CR21
+    - CREDIT_CARD_CR21
+    - TELCO_CR21
+    - UTILITIES_CR21
+    - OVERDRAFT_CR21
+    - PERSONAL_LOAN_CR21
+    - AUTO_LOAN_CR21
+
+  enquiry:
+    - ENQUIRIES_6M
+    - ENQUIRIES_12M
+    - ENQUIRY_CNT_CR22
+    - ENQUIRY_CNT_1M_CR22
+    - ENQUIRY_CNT_3M_CR22
+    - ENQUIRY_CNT_6M_CR22
+    - ENQUIRY_CNT_12M_CR22
+    - ENQUIRY_CNT_CR21
+    - ENQUIRY_CNT_1M_CR21
+    - ENQUIRY_CNT_3M_CR21
+    - ENQUIRY_CNT_6M_CR21
+    - ENQUIRY_CNT_12M_CR21
+    - ENQUIRY_MAX_AMT_1M
+    - ENQUIRY_MAX_AMT_3M
+    - ENQUIRY_MAX_AMT_6M
+    - ENQUIRY_MAX_AMT_12M
+
+  worst_history:
+    - WORST_1M
+    - WORST_3M
+    - WORST_6M
+    - WORST_12M
+    - WORST_18M
+    - WORST_24M
+
+  customer_profile:
+    - LICENCE_AVAILABLE
+    - RESIDENTIAL
+    - CD_OCCUPATION
+    - CD_STS_RESIDENTIAL
+    - CD_STS_RESIDENTIAL_Additional_Info
+    - NO_STATUS_VCR183
+    - CD_STS_VCR184
+    - DOC_TYPE
+    - VISA_TYPE
+    - EMPLOYED_STATUS
+    - EMPLOYED_TYPE
+    - EMPLOYED_NO_MTHS
+    - NO_ADDRESS_AT_MONTHS
+
+account_amount_suffixes:
+  - "_AMT_CR22"
+  - "_AMT_CR21"
+
+dataset_versions:
+
+  V1_All_Features:
+    groups: []
+    include_all_features: true
+    expected_count: 91
+
+  V2_Risk_Default:
+    groups:
+      - risk
+    extra_columns:
+      - BUREAU_DEFAULT
+    expected_count: 19
+
+  V3_Score_Accounts:
+    groups:
+      - score_account
+    include_account_amounts: true
+    expected_count: 36
+
+  V4_Enquiry_Payment:
+    groups:
+      - enquiry
+      - worst_history
+    extra_columns:
+      - BUREAU_ENQUIRIES_12_MONTHS
+    expected_count: 23
+
+  V5_Customer_Profile:
+    groups:
+      - customer_profile
+    extra_columns:
+      - BUREAU_ENQUIRIES_12_MONTHS
+    expected_count: 14
+
+  V6_Combined:
+    groups:
+      - risk
+      - score_account
+    include_account_amounts: true
+    additional_groups:
+      - enquiry
+      - worst_history
+      - customer_profile
+    expected_count: 87
+
+feature_exclude_columns:
+  - "AGENCY_AMT"
+  - "MTH_TILL_AGENCY"
+  - "NO_MONTHS_VCR228"
+  - "NO_SUM_VCR053"
+  - "NO_MONTHS_VCR258"
