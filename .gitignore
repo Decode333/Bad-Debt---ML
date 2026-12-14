@@ -1,7 +1,12 @@
-/Data
-/notebooks
 src/resources
-*.png
 *.pptx
-__*
-!src/resources/artifacts/*.png
+__pycache__
+*.png
+*.xl*
+*.db
+*.pdf
+logs
+mlruns
+artifacts
+data
+
