@@ -1,0 +1,50 @@
+
+project:
+  name: "bad-debt-prediction"
+  version: "1.0.0"
+  random_state: 42
+
+paths:
+  raw_data: "data/raw"
+  processed_data: "data/processed"
+  models: "models"
+  plots: "artifacts/plots"
+  reports: "artifacts/reports"
+  logs: "logs"
+
+data:
+  files:
+    Data: "src/resources/data/raw/Data.xlsm"
+    Additional_Info: "src/resources/data/raw/Additional_Info.xlsx"
+
+  merge:
+    key: "Customer"
+    how: "inner"
+
+  duplicate_handling:
+    column: "Customer"
+    keep: "first"
+
+  target:
+    column: "OUTCOME"
+    positive_class: "Bad"
+    negative_class: "Good"
+    excluded_classes:
+      - "Rejected - Policy Decline"
+
+  identifier_columns:
+    - "Customer"
+    - "_merge"
+
+  preserve_numerical_nulls: true
+
+training:
+  test_size: 0.15
+  validation_size: 0.15
+  random_state: 42
+  target_metric: "average_precision"
+
+mlflow:
+  experiment_name: "Bad_Debt_Customer_Prediction"
+  tracking_uri: "sqlite:///mlflow.db"
+  registry_model_name: "BadDebtPrediction"

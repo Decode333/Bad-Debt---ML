@@ -7,6 +7,10 @@ matplotlib
 seaborn
 xgboost
 lightgbm
+catboost
 shap
 mlflow
 joblib
+fastapi
+uvicorn[standard]
+pyarrow
