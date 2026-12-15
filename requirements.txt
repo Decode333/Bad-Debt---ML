@@ -13,3 +13,4 @@ mlflow
 joblib
 fastapi
 uvicorn[standard]
+pyarrow
